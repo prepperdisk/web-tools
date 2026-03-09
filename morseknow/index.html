@@ -1,0 +1,2331 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MorseKnow</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #08071a;
+    --card: #110f2e;
+    --card2: #1c1952;
+    --amber: #fbbf24;
+    --teal: #22d3ee;
+    --success: #4ade80;
+    --danger: #f87171;
+    --purple: #a78bfa;
+    --pink: #f472b6;
+    --text: #f1f5f9;
+    --muted: #7c6fcd;
+  }
+
+  body {
+    background: var(--bg);
+    background-image:
+      radial-gradient(ellipse at 15% 15%, rgba(167,139,250,0.1) 0%, transparent 55%),
+      radial-gradient(ellipse at 85% 85%, rgba(34,211,238,0.07) 0%, transparent 55%);
+    color: var(--text);
+    font-family: 'Courier New', monospace;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 16px;
+  }
+
+  #app {
+    width: 100%;
+    max-width: 480px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  h1 {
+    font-size: 2.8rem;
+    text-align: center;
+    letter-spacing: 6px;
+    background: linear-gradient(135deg, #fbbf24 0%, #f472b6 50%, #a78bfa 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    filter: drop-shadow(0 0 18px rgba(251,191,36,0.45));
+  }
+
+  .logo-container {
+    position: relative;
+    display: inline-block;
+  }
+  .logo-border {
+    position: absolute;
+    inset: -8px -16px;
+    border: 2px solid rgba(251,191,36,0.35);
+    border-radius: 14px;
+    pointer-events: none;
+  }
+  .logo-border::before {
+    content: '';
+    position: absolute;
+    inset: -4px;
+    border: 1px solid rgba(167,139,250,0.18);
+    border-radius: 18px;
+  }
+  .logo-dot-left, .logo-dot-right {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 6px; height: 6px;
+    background: var(--amber);
+    border-radius: 50%;
+    box-shadow: 0 0 8px rgba(251,191,36,0.7);
+  }
+  .logo-dot-left { left: -22px; }
+  .logo-dot-right { right: -22px; }
+  .logo-dash-left, .logo-dash-right {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 14px; height: 3px;
+    background: var(--teal);
+    border-radius: 2px;
+    box-shadow: 0 0 6px rgba(34,211,238,0.6);
+  }
+  .logo-dash-left { left: -42px; }
+  .logo-dash-right { right: -42px; }
+
+  h2 {
+    font-size: 1.4rem;
+    color: var(--teal);
+    text-align: center;
+    letter-spacing: 3px;
+    margin-bottom: 8px;
+    text-shadow: 0 0 14px rgba(34,211,238,0.55);
+  }
+
+  .subtitle {
+    text-align: center;
+    color: var(--muted);
+    font-size: 0.85rem;
+    letter-spacing: 3px;
+    margin-top: -8px;
+  }
+
+  .card {
+    background: var(--card);
+    border: 1px solid rgba(167,139,250,0.2);
+    border-radius: 12px;
+    padding: 20px;
+  }
+
+  .btn {
+    display: block;
+    width: 100%;
+    min-height: 56px;
+    padding: 12px 20px;
+    border: none;
+    border-radius: 10px;
+    font-family: 'Courier New', monospace;
+    font-size: 1rem;
+    cursor: pointer;
+    transition: transform 0.09s, box-shadow 0.12s;
+    letter-spacing: 1px;
+  }
+
+  .btn:active { transform: scale(0.95); }
+  .btn:disabled { opacity: 0.4; cursor: default; }
+
+  .btn-primary {
+    background: linear-gradient(135deg, #fbbf24, #f59e0b);
+    color: #08071a;
+    font-weight: bold;
+    box-shadow: 0 4px 22px rgba(251,191,36,0.45);
+  }
+  .btn-primary:hover { box-shadow: 0 4px 30px rgba(251,191,36,0.65); }
+
+  .btn-secondary {
+    background: var(--card2);
+    color: var(--text);
+    border: 1px solid rgba(167,139,250,0.3);
+  }
+  .btn-secondary:hover { border-color: rgba(167,139,250,0.6); }
+
+  .btn-teal {
+    background: linear-gradient(135deg, #22d3ee, #06b6d4);
+    color: #08071a;
+    font-weight: bold;
+    box-shadow: 0 4px 22px rgba(34,211,238,0.4);
+  }
+  .btn-teal:hover { box-shadow: 0 4px 30px rgba(34,211,238,0.6); }
+
+  .btn-morse {
+    background: linear-gradient(160deg, #1c1952, #2a1a6e);
+    border: 2px solid var(--amber);
+    color: var(--amber);
+    font-size: 2rem;
+    min-height: 80px;
+    font-weight: bold;
+    box-shadow: 0 0 14px rgba(251,191,36,0.2), inset 0 1px 0 rgba(255,255,255,0.05);
+    transition: transform 0.08s, box-shadow 0.08s;
+    text-shadow: 0 0 10px rgba(251,191,36,0.6);
+  }
+  .btn-morse:hover { box-shadow: 0 0 24px rgba(251,191,36,0.5); }
+  .btn-morse:active { transform: scale(0.92); box-shadow: 0 0 35px rgba(251,191,36,0.8); }
+
+  .btn-action {
+    background: linear-gradient(160deg, #1c1952, #102040);
+    border: 2px solid var(--teal);
+    color: var(--teal);
+    font-size: 0.85rem;
+    min-height: 80px;
+    letter-spacing: 1px;
+    box-shadow: 0 0 10px rgba(34,211,238,0.15);
+    transition: transform 0.08s, box-shadow 0.08s;
+    text-shadow: 0 0 8px rgba(34,211,238,0.5);
+  }
+  .btn-action:hover { box-shadow: 0 0 22px rgba(34,211,238,0.45); }
+  .btn-action:active { transform: scale(0.92); box-shadow: 0 0 30px rgba(34,211,238,0.7); }
+
+  .btn-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .btn-grid-4 { display: grid; grid-template-columns: repeat(4,1fr); gap: 8px; }
+  .btn-stack { display: flex; flex-direction: column; gap: 10px; }
+
+  .level-btn {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    background: linear-gradient(135deg, var(--card2), var(--card));
+    border: 1px solid rgba(167,139,250,0.2);
+    border-radius: 10px;
+    padding: 14px 16px;
+    cursor: pointer;
+    transition: border-color 0.15s, transform 0.1s, box-shadow 0.15s;
+    text-align: left;
+    font-family: 'Courier New', monospace;
+    color: var(--text);
+    min-height: 64px;
+  }
+  .level-btn:hover { border-color: var(--amber); box-shadow: 0 0 18px rgba(251,191,36,0.22); transform: translateY(-2px); }
+  .level-btn:active { transform: scale(0.97); }
+
+  .level-num {
+    font-size: 1.5rem;
+    color: var(--amber);
+    font-weight: bold;
+    min-width: 32px;
+    text-shadow: 0 0 12px rgba(251,191,36,0.7);
+  }
+  .level-info { flex: 1; }
+  .level-name { font-size: 1rem; font-weight: bold; letter-spacing: 1px; }
+  .level-desc { font-size: 0.75rem; color: var(--muted); margin-top: 2px; }
+
+  .mode-btn {
+    background: linear-gradient(135deg, var(--card2), var(--card));
+    border: 2px solid rgba(167,139,250,0.2);
+    border-radius: 12px;
+    padding: 20px;
+    cursor: pointer;
+    transition: border-color 0.15s, transform 0.1s, box-shadow 0.15s;
+    text-align: left;
+    font-family: 'Courier New', monospace;
+    color: var(--text);
+    min-height: 80px;
+  }
+  .mode-btn:hover { border-color: var(--teal); box-shadow: 0 0 22px rgba(34,211,238,0.22); transform: translateY(-2px); }
+  .mode-btn.encode-btn:hover { border-color: var(--amber); box-shadow: 0 0 22px rgba(251,191,36,0.22); }
+  .mode-btn:active { transform: scale(0.97); }
+
+  .mode-title { font-size: 1.1rem; font-weight: bold; letter-spacing: 2px; margin-bottom: 4px; }
+  .mode-title.encode { color: var(--amber); text-shadow: 0 0 8px rgba(251,191,36,0.5); }
+  .mode-title.decode { color: var(--teal); text-shadow: 0 0 8px rgba(34,211,238,0.5); }
+  .mode-desc { font-size: 0.8rem; color: var(--muted); }
+
+  .score-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: linear-gradient(135deg, var(--card), var(--card2));
+    border-radius: 10px;
+    padding: 10px 16px;
+    border: 1px solid rgba(167,139,250,0.2);
+  }
+  .score-label { font-size: 0.75rem; color: var(--muted); letter-spacing: 1px; }
+  .score-val { font-size: 1.2rem; color: var(--amber); font-weight: bold; text-shadow: 0 0 10px rgba(251,191,36,0.6); }
+  .streak-val { font-size: 1.2rem; color: var(--teal); font-weight: bold; text-shadow: 0 0 10px rgba(34,211,238,0.6); }
+
+  @keyframes urgentPulse {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.06); }
+  }
+  .timer-bar {
+    text-align: center;
+    font-size: 2rem;
+    font-weight: bold;
+    color: var(--teal);
+    letter-spacing: 3px;
+    padding: 8px;
+    text-shadow: 0 0 14px rgba(34,211,238,0.65);
+  }
+  .timer-bar.urgent {
+    color: var(--danger);
+    text-shadow: 0 0 16px rgba(248,113,113,0.85);
+    animation: urgentPulse 0.5s ease-in-out infinite;
+  }
+
+  .clue-display {
+    text-align: center;
+    font-size: 1.7rem;
+    letter-spacing: 8px;
+    padding: 18px;
+    background: linear-gradient(135deg, var(--card2), var(--card));
+    border-radius: 10px;
+    min-height: 68px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 4px;
+    border: 1px solid rgba(167,139,250,0.15);
+  }
+
+  .clue-char { transition: color 0.12s, text-shadow 0.12s; }
+  .clue-char.done { color: var(--muted); }
+  .clue-char.active { color: var(--amber); font-weight: bold; text-shadow: 0 0 16px rgba(251,191,36,1); }
+  .clue-char.pending { color: var(--text); }
+  .clue-char.space { color: transparent; user-select: none; }
+
+  .morse-input-display {
+    min-height: 52px;
+    background: linear-gradient(135deg, var(--card2), var(--card));
+    border-radius: 10px;
+    padding: 10px 14px;
+    font-size: 1.4rem;
+    color: var(--teal);
+    letter-spacing: 6px;
+    text-align: center;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid rgba(34,211,238,0.35);
+    box-shadow: 0 0 12px rgba(34,211,238,0.1), inset 0 1px 0 rgba(255,255,255,0.03);
+    text-shadow: 0 0 10px rgba(34,211,238,0.8);
+  }
+
+  @keyframes pop {
+    0% { transform: scale(1); }
+    35% { transform: scale(1.6); }
+    100% { transform: scale(1); }
+  }
+  .morse-char { display: inline-block; }
+  .morse-char.new { animation: pop 0.18s cubic-bezier(0.34,1.56,0.64,1); }
+
+  .morse-clue {
+    font-size: 1.2rem;
+    color: var(--teal);
+    letter-spacing: 6px;
+    word-spacing: 24px;
+    text-align: center;
+    padding: 18px;
+    background: linear-gradient(135deg, var(--card2), var(--card));
+    border-radius: 10px;
+    line-height: 2.2;
+    word-break: break-word;
+    border: 1px solid rgba(34,211,238,0.2);
+    text-shadow: 0 0 6px rgba(34,211,238,0.45);
+  }
+
+  textarea {
+    width: 100%;
+    background: var(--card2);
+    border: 2px solid rgba(167,139,250,0.3);
+    border-radius: 10px;
+    color: var(--text);
+    font-family: 'Courier New', monospace;
+    font-size: 1.1rem;
+    padding: 12px;
+    resize: none;
+    outline: none;
+    letter-spacing: 2px;
+    transition: border-color 0.15s, box-shadow 0.15s;
+  }
+  textarea:focus { border-color: var(--teal); box-shadow: 0 0 14px rgba(34,211,238,0.28); }
+
+  .morse-ref-toggle {
+    background: none;
+    border: 1px solid rgba(167,139,250,0.35);
+    color: var(--muted);
+    border-radius: 6px;
+    padding: 6px 12px;
+    font-family: 'Courier New', monospace;
+    font-size: 0.75rem;
+    cursor: pointer;
+    letter-spacing: 1px;
+    transition: color 0.15s, border-color 0.15s;
+  }
+  .morse-ref-toggle:hover { color: var(--text); border-color: var(--purple); }
+
+  .morse-ref-panel {
+    background: var(--card);
+    border: 1px solid rgba(167,139,250,0.2);
+    border-radius: 10px;
+    padding: 14px;
+  }
+  .morse-ref-grid { display: grid; grid-template-columns: repeat(4,1fr); gap: 6px; }
+  .morse-ref-item {
+    background: var(--card2);
+    border: 1px solid rgba(167,139,250,0.12);
+    border-radius: 6px;
+    padding: 6px 4px;
+    text-align: center;
+    font-size: 0.8rem;
+  }
+  .morse-ref-char { color: var(--amber); font-weight: bold; font-size: 0.95rem; }
+  .morse-ref-code { color: var(--teal); font-size: 0.7rem; margin-top: 2px; letter-spacing: 2px; }
+
+  /* Result overlay */
+  .overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(8,7,26,0.88);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 100;
+    backdrop-filter: blur(8px);
+  }
+
+  @keyframes resultIn {
+    from { transform: scale(0.55) translateY(24px); opacity: 0; }
+    to   { transform: scale(1) translateY(0);       opacity: 1; }
+  }
+  @keyframes iconBounce {
+    0%   { transform: scale(0) rotate(-15deg); }
+    55%  { transform: scale(1.35) rotate(5deg); }
+    75%  { transform: scale(0.88) rotate(-2deg); }
+    100% { transform: scale(1) rotate(0); }
+  }
+  @keyframes pointsPop {
+    from { transform: scale(0.4); opacity: 0; }
+    60%  { transform: scale(1.25); }
+    to   { transform: scale(1); opacity: 1; }
+  }
+  @keyframes streakSlide {
+    from { transform: translateY(12px); opacity: 0; }
+    to   { transform: translateY(0);    opacity: 1; }
+  }
+
+  .result-card {
+    background: linear-gradient(145deg, var(--card), var(--card2));
+    border-radius: 22px;
+    padding: 36px 40px;
+    text-align: center;
+    max-width: 320px;
+    width: 90%;
+    animation: resultIn 0.28s cubic-bezier(0.34,1.56,0.64,1);
+    box-shadow: 0 24px 70px rgba(0,0,0,0.6);
+    border: 2px solid rgba(167,139,250,0.25);
+  }
+  .result-card.correct-card {
+    border-color: rgba(74,222,128,0.55);
+    box-shadow: 0 24px 70px rgba(0,0,0,0.6), 0 0 50px rgba(74,222,128,0.18);
+  }
+  .result-card.wrong-card {
+    border-color: rgba(248,113,113,0.5);
+    box-shadow: 0 24px 70px rgba(0,0,0,0.6), 0 0 50px rgba(248,113,113,0.14);
+  }
+
+  .result-icon {
+    font-size: 3.5rem;
+    margin-bottom: 12px;
+    display: block;
+    animation: iconBounce 0.45s cubic-bezier(0.34,1.56,0.64,1);
+  }
+  .result-title {
+    font-size: 1.5rem;
+    font-weight: bold;
+    letter-spacing: 3px;
+    margin-bottom: 10px;
+  }
+  .result-title.correct { color: var(--success); text-shadow: 0 0 14px rgba(74,222,128,0.65); }
+  .result-title.wrong   { color: var(--danger);  text-shadow: 0 0 14px rgba(248,113,113,0.65); }
+  .result-answer { font-size: 0.9rem; color: var(--muted); margin-bottom: 14px; letter-spacing: 1px; }
+  .result-points {
+    font-size: 1.4rem;
+    color: var(--amber);
+    font-weight: bold;
+    letter-spacing: 2px;
+    animation: pointsPop 0.32s ease-out 0.18s both;
+    text-shadow: 0 0 12px rgba(251,191,36,0.65);
+  }
+  .result-streak {
+    font-size: 0.9rem;
+    color: var(--teal);
+    margin-top: 6px;
+    letter-spacing: 1px;
+    animation: streakSlide 0.3s ease-out 0.35s both;
+  }
+
+  /* Confetti particles */
+  .confetti-particle {
+    position: fixed;
+    width: 8px;
+    height: 8px;
+    border-radius: 2px;
+    pointer-events: none;
+    z-index: 99;
+  }
+  @keyframes confettiFall {
+    to { transform: translateY(100vh) rotate(720deg); opacity: 0; }
+  }
+
+  .top-bar {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .quit-btn {
+    background: none;
+    border: 1px solid rgba(248,113,113,0.5);
+    color: var(--danger);
+    border-radius: 6px;
+    padding: 6px 12px;
+    font-family: 'Courier New', monospace;
+    font-size: 0.75rem;
+    cursor: pointer;
+    letter-spacing: 1px;
+    transition: background 0.15s, box-shadow 0.15s;
+  }
+  .quit-btn:hover { background: rgba(248,113,113,0.1); box-shadow: 0 0 10px rgba(248,113,113,0.2); }
+
+  .level-badge {
+    font-size: 0.75rem;
+    color: var(--purple);
+    letter-spacing: 1px;
+    background: rgba(167,139,250,0.12);
+    border: 1px solid rgba(167,139,250,0.25);
+    padding: 6px 10px;
+    border-radius: 6px;
+  }
+
+  .mode-badge { font-size: 0.75rem; letter-spacing: 1px; padding: 6px 10px; border-radius: 6px; }
+  .mode-badge.encode {
+    background: rgba(251,191,36,0.12);
+    color: var(--amber);
+    border: 1px solid rgba(251,191,36,0.3);
+    text-shadow: 0 0 6px rgba(251,191,36,0.4);
+  }
+  .mode-badge.decode {
+    background: rgba(34,211,238,0.1);
+    color: var(--teal);
+    border: 1px solid rgba(34,211,238,0.3);
+    text-shadow: 0 0 6px rgba(34,211,238,0.4);
+  }
+
+  .ref-row { display: flex; justify-content: flex-end; }
+
+  /* Home screen logo animation */
+  @keyframes logoPulse {
+    0%, 100% { filter: drop-shadow(0 0 18px rgba(251,191,36,0.45)); }
+    50%       { filter: drop-shadow(0 0 32px rgba(244,114,182,0.65)); }
+  }
+  .logo-title { animation: logoPulse 3s ease-in-out infinite; }
+
+  @keyframes subtitleBlink {
+    0%, 100% { opacity: 0.9; }
+    50%       { opacity: 0.35; }
+  }
+  .subtitle-morse { animation: subtitleBlink 2.4s ease-in-out infinite; }
+
+  @keyframes shake {
+    0%, 100% { transform: translateX(0); }
+    20%  { transform: translateX(-8px); }
+    40%  { transform: translateX(8px); }
+    60%  { transform: translateX(-5px); }
+    80%  { transform: translateX(5px); }
+  }
+
+  /* Learn mode */
+  .learn-card {
+    background: linear-gradient(145deg, var(--card2), var(--card));
+    border: 1px solid rgba(167,139,250,0.3);
+    border-radius: 16px;
+    padding: 28px 20px 22px;
+    text-align: center;
+    margin-bottom: 14px;
+  }
+  .learn-char {
+    font-size: 5rem;
+    font-weight: bold;
+    line-height: 1;
+    background: linear-gradient(135deg, var(--amber) 0%, var(--pink) 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    filter: drop-shadow(0 0 14px rgba(251,191,36,0.45));
+    margin-bottom: 14px;
+    display: block;
+  }
+  .learn-morse {
+    font-size: 2.2rem;
+    color: var(--teal);
+    letter-spacing: 10px;
+    text-shadow: 0 0 14px rgba(34,211,238,0.6);
+    margin-bottom: 6px;
+  }
+  .learn-batch-strip {
+    display: flex;
+    justify-content: center;
+    gap: 14px;
+    flex-wrap: wrap;
+    padding: 12px 0 4px;
+  }
+  .learn-batch-item {
+    text-align: center;
+    transition: opacity 0.2s;
+  }
+  .learn-batch-char { font-size: 1.3rem; color: var(--amber); font-weight: bold; }
+  .learn-batch-code { font-size: 0.65rem; color: var(--teal); letter-spacing: 2px; margin-top: 2px; }
+  .learn-progress {
+    display: flex;
+    justify-content: center;
+    gap: 7px;
+    margin-bottom: 14px;
+  }
+  .learn-progress-dot {
+    width: 9px; height: 9px;
+    border-radius: 50%;
+    transition: background 0.2s;
+  }
+  .level-btn-learn { border-color: rgba(167,139,250,0.4); }
+  .level-btn-learn .level-num { color: var(--purple); text-shadow: 0 0 10px rgba(167,139,250,0.7); }
+  .level-btn-learn:hover { border-color: var(--purple); box-shadow: 0 0 18px rgba(167,139,250,0.25); }
+
+  .morse-key-svg {
+    display: block;
+    width: 220px;
+    height: auto;
+    margin: 18px auto 6px;
+    filter: drop-shadow(0 0 14px rgba(34,211,238,0.18));
+  }
+  @media (max-width: 375px) {
+    .morse-key-svg { width: 185px; }
+  }
+
+  .decode-learn-input {
+    width: 100%;
+    background: var(--card2);
+    border: 2px solid rgba(34,211,238,0.35);
+    border-radius: 10px;
+    color: var(--text);
+    font-family: 'Courier New', monospace;
+    font-size: 2rem;
+    padding: 14px;
+    text-align: center;
+    outline: none;
+    letter-spacing: 6px;
+    text-transform: uppercase;
+    transition: border-color 0.15s, box-shadow 0.15s;
+  }
+  .decode-learn-input:focus { border-color: var(--teal); box-shadow: 0 0 14px rgba(34,211,238,0.28); }
+  .decode-learn-input::placeholder { color: var(--muted); font-size: 0.85rem; letter-spacing: 2px; }
+
+  @keyframes multiplierPop {
+    0% { transform: scale(1); }
+    40% { transform: scale(1.35); }
+    100% { transform: scale(1); }
+  }
+  .multiplier-badge {
+    display: inline-block;
+    background: linear-gradient(135deg, #fbbf24, #f59e0b);
+    color: #08071a;
+    font-weight: bold;
+    font-size: 0.85rem;
+    padding: 3px 8px;
+    border-radius: 6px;
+    letter-spacing: 1px;
+    box-shadow: 0 0 12px rgba(251,191,36,0.5);
+    text-shadow: none;
+  }
+  .multiplier-badge.pop { animation: multiplierPop 0.3s cubic-bezier(0.34,1.56,0.64,1); }
+
+  @media (max-width: 375px) {
+    h1 { font-size: 2.2rem; }
+    .btn-morse { min-height: 72px; font-size: 1.7rem; }
+    .btn-action { min-height: 72px; }
+    .clue-display { font-size: 1.3rem; }
+  }
+</style>
+</head>
+<body>
+<div id="app"></div>
+
+<script>
+// =============================================================================
+// 0. AUDIO ENGINE
+// =============================================================================
+
+let _audioCtx = null;
+function getAudioCtx() {
+  if (!_audioCtx) _audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  return _audioCtx;
+}
+
+function playTone(freq, dur, type = 'sine', vol = 0.28) {
+  try {
+    const ctx = getAudioCtx();
+    if (ctx.state === 'suspended') ctx.resume();
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.type = type;
+    osc.frequency.value = freq;
+    gain.gain.setValueAtTime(vol, ctx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + dur);
+    osc.start(ctx.currentTime);
+    osc.stop(ctx.currentTime + dur);
+  } catch(e) {}
+}
+
+function sfxDot()  { playTone(880, 0.07, 'sine', 0.22); }
+function sfxDash() { playTone(660, 0.22, 'sine', 0.22); }
+function sfxConfirm() { playTone(1100, 0.055, 'sine', 0.16); }
+function sfxClick()   { playTone(440, 0.05, 'sine', 0.14); }
+
+function sfxCorrect() {
+  [523, 659, 784, 1047].forEach((f, i) =>
+    setTimeout(() => playTone(f, 0.14, 'sine', 0.3), i * 80)
+  );
+}
+
+function sfxWrong() {
+  playTone(220, 0.12, 'sawtooth', 0.22);
+  setTimeout(() => playTone(160, 0.18, 'sawtooth', 0.18), 110);
+}
+
+function sfxTimerUrgent() { playTone(880, 0.045, 'square', 0.08); }
+
+function sfxStreak() {
+  [659, 784, 1047, 1319].forEach((f, i) =>
+    setTimeout(() => playTone(f, 0.1, 'sine', 0.28), i * 60)
+  );
+}
+
+// =============================================================================
+// 1. DATA
+// =============================================================================
+
+const MORSE_TABLE = {
+  'A': '.-',    'B': '-...',  'C': '-.-.',  'D': '-..',
+  'E': '.',     'F': '..-.',  'G': '--.',   'H': '....',
+  'I': '..',    'J': '.---',  'K': '-.-',   'L': '.-..',
+  'M': '--',    'N': '-.',    'O': '---',   'P': '.--.',
+  'Q': '--.-',  'R': '.-.',   'S': '...',   'T': '-',
+  'U': '..-',   'V': '...-',  'W': '.--',   'X': '-..-',
+  'Y': '-.--',  'Z': '--..',
+  '0': '-----', '1': '.----', '2': '..---', '3': '...--',
+  '4': '....-', '5': '.....', '6': '-....', '7': '--...',
+  '8': '---..', '9': '----.'
+};
+
+const WORDS = [
+  'CAT','DOG','RUN','FLY','SKY','SUN','MAN','BOY','RED','BIG',
+  'THE','AND','FOR','ARE','BUT','NOT','YOU','ALL','CAN','HER',
+  'WAS','ONE','OUR','OUT','DAY','GET','HAS','HIM','HIS','HOW',
+  'ITS','LET','MAY','NEW','NOW','OLD','SEE','TWO','WAY','WHO',
+  'BOX','CUP','EAR','EGG','EYE','FAN','FIG','GUN','HAT','ICE',
+  'JAR','KEY','LEG','MAP','NET','OAK','PAN','RAT','SAP','TAN',
+  'URN','VAT','WAX','YAM','ZAP','ARC','BIT','COG','DEN','ELM',
+  'FOX','GEM','HOP','INN','JOY','KIT','LAP','MIX','NAP','ODD',
+  'PEG','QUE','RIG','SIT','TIP','USE','VEX','WIN','YEW','ZIP',
+  'PLAY','TREE','BOOK','FISH','BIRD','FIRE','ROCK','WIND','RAIN',
+  'STAR','MOON','HAND','LAND','ROAD','SHIP','KING','GOLD','TIME',
+  'WORD','WORK','HOME','LIFE','LINE','LONG','MAKE','MOVE','NAME',
+  'NEED','OPEN','OVER','PART','PLAN','ROOM','SAME','SHOW','SIDE',
+  'SLOW','SNOW','SOON','STAY','STILL','STOP','SUCH','TAKE','TELL',
+  'THAT','THEM','THEN','THEY','THIN','THIS','TURN','VERY','WANT',
+  'WELL','WHAT','WHEN','WILL','WITH','WOOD','YOUR',
+  'APPLE','BEACH','BLACK','BLANK','BLAST','BRAVE','BREAK','BRING',
+  'BUILD','CHAIR','CHEAP','CHECK','CHEST','CHILD','CITY','CLAIM',
+  'CLEAN','CLEAR','CLICK','CLOCK','CLOSE','CLOUD','COLOR','CRAFT',
+  'DANCE','DEATH','DREAM','DRIVE','EARLY','EARTH','EIGHT','EMPTY',
+  'ENTER','EVERY','EXACT','FAITH','FALSE','FLAME','FLANK','FLASH',
+  'FLOCK','FLOOR','FLOW','FOCUS','FORCE','FOUND','FRESH','FRONT',
+  'FRUIT','GIANT','GIVEN','GLASS','GLOOM','GLOSS','GRACE','GRADE',
+  'GRAIN','GRAND','GRANT','GRASS','GREAT','GREEN','GREET','GROUP',
+  'GUARD','GUESS','GUIDE','HEART','HEAVY','HELLO','HORSE','HOTEL',
+  'HOUSE','HUMAN','IMAGE','INNER','INPUT','JOINT','JUDGE','KNOWN',
+  'LARGE','LASER','LATER','LAUGH','LAYER','LEARN','LEAST','LEAVE',
+  'LIGHT','LIMIT','LOCAL','LOGIC','LOOSE','LOWER','LUCKY','MAGIC',
+  'MAJOR','MAKER','MANOR','MARCH','MATCH','MAYBE','METAL','MIGHT',
+  'MINOR','MINUS','MODEL','MONEY','MONTH','MORAL','MOUNT','MOUSE',
+  'MUSIC','NIGHT','NOBLE','NORTH','NOTES','NOVEL','OCEAN','ORDER',
+  'OTHER','OUTER','PLACE','PLAIN','PLANE','PLANT','PLATE','PLAZA',
+  'POINT','POWER','PRESS','PRICE','PRIDE','PRIME','PRIOR','PRIZE',
+  'PROBE','PROOF','PROSE','PROUD','PROVE','QUEEN','QUIET','QUITE',
+  'QUOTE','RAISE','RANGE','RAPID','REACH','READY','REBEL','REFER',
+  'REIGN','RELAX','REPLY','RIDER','RIDGE','RIGHT','RIVER','ROBOT',
+  'ROUGH','ROUND','ROUTE','ROYAL','RULER','RURAL','SCENE','SCOPE',
+  'SCORE','SCOUT','SENSE','SERVE','SEVEN','SHADE','SHAKE','SHALL',
+  'SHAPE','SHARE','SHARP','SHIFT','SHINE','SHOOT','SHORT','SIGHT',
+  'SKILL','SLATE','SLEEP','SLICE','SLIDE','SMALL','SMART','SMELL',
+  'SMILE','SMOKE','SOLAR','SOLID','SOLVE','SOUND','SOUTH','SPACE',
+  'SPEAK','SPEED','SPEND','SPENT','SPICE','SPINE','SPLIT','SPOKE',
+  'SPORT','SQUAD','STAGE','STAKE','STAND','START','STATE','STEEL',
+  'STEEP','STONE','STORE','STORM','STORY','STUDY','STYLE','SUGAR',
+  'SUPER','SURGE','SURGE','SWEET','SWIFT','SWORD','TABLE','TASTE',
+  'TEACH','TEARS','THANK','THERE','THICK','THIRD','THOSE','THREE',
+  'TIGER','TILED','TIMER','TIRED','TITLE','TODAY','TOKEN','TOTAL',
+  'TOUCH','TOUGH','TOWER','TRACE','TRACK','TRADE','TRAIL','TRAIN',
+  'TRAIT','TRUTH','TWICE','TWIST','UNDER','UNION','UNITY','UNTIL',
+  'UPPER','UPSET','URBAN','USAGE','USUAL','VALID','VALUE','VIDEO',
+  'VIGOR','VIRAL','VISIT','VITAL','VIVID','VOCAL','VOICE','VOTER',
+  'WATCH','WATER','WEIGH','WEIRD','WEST','WHERE','WHITE','WHOLE',
+  'WHOSE','WIDER','WORLD','WORRY','WORSE','WORST','WORTH','WOULD',
+  'WRITE','WROTE','YACHT','YIELD','YOUNG','YOUTH','ZEBRA','ZONES'
+].filter(w => w.length >= 3 && w.length <= 8);
+
+const SENTENCES = [
+  'HELLO WORLD',
+  'GOOD MORNING',
+  'STAY SHARP',
+  'MORSE CODE',
+  'KEEP GOING',
+  'WELL DONE',
+  'NICE WORK',
+  'THE CAT SAT',
+  'QUICK BROWN FOX',
+  'JUST DO IT',
+  'NEVER GIVE UP',
+  'STAY CALM',
+  'ALL CLEAR',
+  'MAYDAY MAYDAY',
+  'OVER AND OUT',
+  'ROGER THAT',
+  'COPY THAT',
+  'GO NORTH',
+  'HOLD THE LINE',
+  'STAND BY',
+  'SEND HELP NOW',
+  'SOS SAVE US',
+  'EYES OPEN',
+  'MOVE FAST',
+  'ON YOUR LEFT',
+  'CLEAR THE WAY',
+  'FIRE AT WILL',
+  'RADIO CHECK',
+  'SIGNAL LOST',
+  'SAFE AND SOUND'
+].filter(s => /^[A-Z\s]+$/.test(s));
+
+const LEVEL_CONFIG = {
+  1: { name: 'LEARN LETTERS', desc: 'Study A–Z one batch at a time', type: 'learn', chars: 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('') },
+  2: { name: 'LEARN NUMBERS', desc: 'Study 0–9 one batch at a time', type: 'learn', chars: '0123456789'.split('') },
+  3: { name: 'LETTERS',       desc: 'Random A–Z',                    chars: 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('') },
+  4: { name: 'NUMBERS',       desc: 'Random 0–9',                    chars: '0123456789'.split('') },
+  5: { name: 'WORDS',         desc: '3–8 letter words',              words: WORDS },
+  6: { name: 'SENTENCES',     desc: 'Short sentences',               sentences: SENTENCES },
+  7: { name: 'SPEED',         desc: '60s countdown + bonus',         sentences: SENTENCES }
+};
+
+let MORSE_REVERSE = {};
+
+// =============================================================================
+// 2. STATE
+// =============================================================================
+
+let state = {
+  screen: 'home',
+  level: 1,
+  mode: 'encode',
+  score: 0,
+  streak: 0,
+  clue: '',
+  letterIndex: 0,
+  letterInput: '',
+  letterAnswers: [],
+  questionNum: 0,
+  totalQuestions: 20,
+  timer: 60,
+  timerInterval: null,
+  showMorseRef: false,
+  resolving: false,
+  // Learn mode
+  learnPhase: 'teach',
+  learnBatch: 0,
+  learnCardIndex: 0,
+  learnBatches: [],
+  learnQuizResults: [],
+  learnLetterInput: '',
+  learnTeachConfirmed: false,
+  learnMode: 'encode',
+};
+
+function resetGameState() {
+  state.score = 0;
+  state.streak = 0;
+  state.questionNum = 0;
+  state.totalQuestions = 20;
+  state.timer = 60;
+  state.timerInterval = null;
+  state.resolving = false;
+}
+
+function resetQuestionState() {
+  state.letterIndex = 0;
+  state.letterInput = '';
+  state.letterAnswers = [];
+  state.resolving = false;
+}
+
+// =============================================================================
+// 3. MORSE ENGINE
+// =============================================================================
+
+function encodeLetter(ch) {
+  return MORSE_TABLE[ch.toUpperCase()] || '';
+}
+
+function decodeMorse(code) {
+  return MORSE_REVERSE[code] || '?';
+}
+
+function encodeWord(word) {
+  return word.toUpperCase().split('').map(ch => {
+    if (ch === ' ') return '/';
+    return encodeLetter(ch);
+  }).join('   ');
+}
+
+function displayMorse(clue) {
+  return clue.toUpperCase().split('').map(ch => {
+    if (ch === ' ') return '/';
+    return encodeLetter(ch);
+  }).join('   ');
+}
+
+// =============================================================================
+// 4. CLUE GENERATOR
+// =============================================================================
+
+function generateClue(level) {
+  const cfg = LEVEL_CONFIG[level];
+  if (cfg.words)      return cfg.words[Math.floor(Math.random() * cfg.words.length)];
+  if (cfg.sentences)  return cfg.sentences[Math.floor(Math.random() * cfg.sentences.length)];
+  if (cfg.chars)      return cfg.chars[Math.floor(Math.random() * cfg.chars.length)];
+  return 'A';
+}
+
+function getClueAsMorse(clue) {
+  return displayMorse(clue);
+}
+
+// =============================================================================
+// 5. RENDERERS
+// =============================================================================
+
+function renderHome() {
+  return `
+    <div style="text-align:center;padding:24px 0 12px">
+      <img src="DotDash.png" alt="DotDash by Prepper Disk — Morse Code Training Game" style="max-width:320px;width:90%;height:auto;filter:drop-shadow(0 0 20px rgba(251,191,36,0.3));">
+    </div>
+    <div class="btn-stack" style="margin-top:4px">
+      <button class="btn btn-primary" id="btn-play" style="font-size:1.15rem;letter-spacing:4px;min-height:60px">▶ PLAY</button>
+      <div class="btn-grid-2">
+        <button class="btn btn-secondary" id="btn-scores" style="font-size:0.85rem;letter-spacing:2px">🏆 HIGH SCORES</button>
+        <button class="btn btn-secondary" id="btn-how" style="font-size:0.85rem;letter-spacing:2px">? HOW TO PLAY</button>
+      </div>
+    </div>
+    <div id="how-to-play" style="display:none" class="card">
+      <p style="font-size:0.85rem;color:var(--muted);line-height:1.8;letter-spacing:1px">
+        <span style="color:var(--amber)">ENCODE</span> — See the text, tap · − buttons to input Morse code.<br><br>
+        <span style="color:var(--teal)">DECODE</span> — See the Morse code, type the decoded text.<br><br>
+        5 levels: Letters → Numbers → Words → Sentences → Speed Round.<br><br>
+        Score 10 pts per correct answer. In Speed mode, faster answers earn bonus points.
+      </p>
+    </div>
+    <div style="text-align:center;padding:10px 0 4px;opacity:0.7">
+      <p style="font-size:0.6rem;letter-spacing:2px;color:var(--muted);margin-bottom:8px">PRESENTED BY</p>
+      <a href="https://www.prepperdisk.com" target="_blank" rel="noopener" style="display:inline-block">
+        <img src="prepperdisk-logo.png"
+             alt="Prepper Disk"
+             style="width:130px;height:auto;display:block;opacity:0.85">
+      </a>
+    </div>
+  `;
+}
+
+function renderLevelSelect() {
+  return `
+    <h2>SELECT LEVEL</h2>
+    <div class="btn-stack">
+      ${[1,2,3,4,5,6,7].map(l => {
+        const cfg = LEVEL_CONFIG[l];
+        const isLearn = cfg.type === 'learn';
+        return `
+          <button class="level-btn${isLearn ? ' level-btn-learn' : ''}" data-level="${l}">
+            <span class="level-num">${isLearn ? '★' : l - 2}</span>
+            <span class="level-info">
+              <span class="level-name">${cfg.name}</span>
+              <span class="level-desc">${cfg.desc}</span>
+            </span>
+            <span style="color:var(--muted);font-size:1.2rem">›</span>
+          </button>
+        `;
+      }).join('')}
+    </div>
+    <button class="btn btn-secondary" id="btn-back-home" style="margin-top:8px">← BACK</button>
+  `;
+}
+
+function renderModeSelect() {
+  const cfg = LEVEL_CONFIG[state.level];
+  const isLearn = cfg.type === 'learn';
+  const encodeDesc = isLearn ? 'See letter → practice tapping Morse' : 'See text → tap Morse code buttons';
+  const decodeDesc = isLearn ? 'See Morse → type the letter' : 'See Morse code → type the text';
+  return `
+    <h2>LEVEL ${state.level} — ${cfg.name}</h2>
+    <p class="subtitle" style="margin-bottom:16px">${cfg.desc}</p>
+    <div class="btn-stack">
+      <button class="mode-btn encode-btn" id="btn-mode-encode">
+        <div class="mode-title encode">ENCODE</div>
+        <div class="mode-desc">${encodeDesc}</div>
+      </button>
+      <button class="mode-btn" id="btn-mode-decode">
+        <div class="mode-title decode">DECODE</div>
+        <div class="mode-desc">${decodeDesc}</div>
+      </button>
+    </div>
+    <button class="btn btn-secondary" id="btn-back-levels" style="margin-top:8px">← BACK</button>
+  `;
+}
+
+function renderClueHighlighted() {
+  const chars = state.clue.split('');
+  const nonSpacesSoFar = countNonSpaces(state.clue, state.letterIndex);
+
+  return chars.map((ch, i) => {
+    if (ch === ' ') return `<span class="clue-char space">_</span>`;
+    const nonSpaceIdx = countNonSpaces(state.clue, i);
+    let cls;
+    if (nonSpaceIdx < countNonSpaces(state.clue, state.letterIndex)) {
+      cls = 'done';
+    } else if (i === state.letterIndex) {
+      cls = 'active';
+    } else {
+      cls = 'pending';
+    }
+    return `<span class="clue-char ${cls}">${ch}</span>`;
+  }).join('');
+}
+
+function countNonSpaces(str, upTo) {
+  let count = 0;
+  for (let i = 0; i < upTo; i++) {
+    if (str[i] !== ' ') count++;
+  }
+  return count;
+}
+
+function renderMorseReference() {
+  const entries = Object.entries(MORSE_TABLE);
+  return `
+    <div class="ref-row">
+      <button class="morse-ref-toggle" id="btn-ref-toggle">
+        ${state.showMorseRef ? '▲ HIDE REFERENCE' : '▼ MORSE REFERENCE'}
+      </button>
+    </div>
+    ${state.showMorseRef ? `
+      <div class="morse-ref-panel">
+        <div class="morse-ref-grid">
+          ${entries.map(([ch, code]) => `
+            <div class="morse-ref-item">
+              <div class="morse-ref-char">${ch}</div>
+              <div class="morse-ref-code">${code}</div>
+            </div>
+          `).join('')}
+        </div>
+      </div>
+    ` : ''}
+  `;
+}
+
+function renderTimer() {
+  const urgent = state.timer <= 15;
+  return `<div class="timer-bar${urgent ? ' urgent' : ''}" id="timer-display">${state.timer}s</div>`;
+}
+
+function renderScoreBar() {
+  const mult = getStreakMultiplier();
+  const multLabel = getMultiplierLabel(mult);
+  const multBadge = multLabel
+    ? `<span class="multiplier-badge pop" id="mult-badge">${multLabel}</span>`
+    : '';
+  const progressText = state.level !== 7
+    ? `<span><span class="score-label">Q </span><span class="score-val">${state.questionNum}/${state.totalQuestions}</span></span>`
+    : '';
+  return `
+    <div class="score-bar">
+      <span><span class="score-label">SCORE </span><span class="score-val" id="score-display">${state.score}</span></span>
+      ${multBadge}
+      ${progressText}
+      <span><span class="score-label">STREAK </span><span class="streak-val" id="streak-display">${state.streak}</span></span>
+    </div>`;
+}
+
+function renderEncode() {
+  const isLevel5 = state.level === 7;
+  const morseChars = state.letterInput.split('').map((c, i) =>
+    `<span class="morse-char">${c}</span>`
+  ).join('');
+
+  return `
+    <div class="top-bar">
+      <button class="quit-btn" id="btn-quit">✕ QUIT</button>
+      <span class="level-badge">LVL ${state.level}</span>
+      <span class="mode-badge encode">ENCODE</span>
+    </div>
+    ${renderScoreBar()}
+    ${isLevel5 ? renderTimer() : ''}
+    <div class="clue-display" id="clue-display">${renderClueHighlighted()}</div>
+    <div class="morse-input-display" id="morse-input-display">
+      ${state.letterInput ? morseChars : '<span style="color:var(--muted);font-size:0.85rem;letter-spacing:1px">TAP · OR −</span>'}
+    </div>
+    <div class="btn-grid-2" style="margin-top:4px">
+      <button class="btn btn-morse" id="btn-dot">·</button>
+      <button class="btn btn-morse" id="btn-dash">−</button>
+    </div>
+    <div class="btn-grid-2">
+      <button class="btn btn-action" id="btn-space">SPACE<br><span style="font-size:0.7rem;opacity:0.7">CONFIRM LETTER</span></button>
+      <button class="btn btn-action" id="btn-enter">ENTER<br><span style="font-size:0.7rem;opacity:0.7">SUBMIT ANSWER</span></button>
+    </div>
+    ${renderMorseReference()}
+  `;
+}
+
+function renderDecode() {
+  const isLevel5 = state.level === 7;
+  const morseClueLine = getClueAsMorse(state.clue);
+
+  return `
+    <div class="top-bar">
+      <button class="quit-btn" id="btn-quit">✕ QUIT</button>
+      <span class="level-badge">LVL ${state.level}</span>
+      <span class="mode-badge decode">DECODE</span>
+    </div>
+    ${renderScoreBar()}
+    ${isLevel5 ? renderTimer() : ''}
+    <div class="morse-clue" id="morse-clue">${morseClueLine}</div>
+    <textarea id="decode-input" rows="2" placeholder="TYPE YOUR ANSWER..." autocomplete="off" autocorrect="off" autocapitalize="characters" spellcheck="false"></textarea>
+    <button class="btn btn-teal" id="btn-decode-submit">SUBMIT</button>
+    ${renderMorseReference()}
+  `;
+}
+
+function render() {
+  const app = document.getElementById('app');
+  let html = '';
+
+  switch (state.screen) {
+    case 'home':         html = renderHome(); break;
+    case 'level-select': html = renderLevelSelect(); break;
+    case 'mode-select':  html = renderModeSelect(); break;
+    case 'learning':     html = renderLearning(); break;
+    case 'playing':
+      html = state.mode === 'encode' ? renderEncode() : renderDecode();
+      break;
+  }
+
+  app.innerHTML = html;
+  attachListeners();
+
+  if (state.screen === 'playing' && state.mode === 'decode') {
+    const ta = document.getElementById('decode-input');
+    if (ta) setTimeout(() => ta.focus(), 50);
+  }
+  // Auto-focus decode learn inputs
+  if (state.screen === 'learning' && state.learnMode === 'decode') {
+    const teachInput = document.getElementById('teach-decode-input');
+    if (teachInput) setTimeout(() => teachInput.focus(), 50);
+    const quizInput = document.getElementById('quiz-decode-input');
+    if (quizInput) setTimeout(() => quizInput.focus(), 50);
+  }
+}
+
+// =============================================================================
+// 6. LISTENERS
+// =============================================================================
+
+function attachListeners() {
+  const on = (id, ev, fn) => {
+    const el = document.getElementById(id);
+    if (el) el.addEventListener(ev, fn);
+  };
+
+  // Home
+  on('btn-play',   'click', () => { sfxClick(); state.screen = 'level-select'; render(); });
+  on('btn-scores', 'click', () => { sfxClick(); showHighScores(); });
+  on('btn-how',    'click', () => {
+    sfxClick();
+    const panel = document.getElementById('how-to-play');
+    if (panel) panel.style.display = panel.style.display === 'none' ? 'block' : 'none';
+  });
+
+  // Level select
+  document.querySelectorAll('[data-level]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      sfxClick();
+      state.level = parseInt(btn.dataset.level);
+      state.screen = 'mode-select';
+      render();
+    });
+  });
+  on('btn-back-home', 'click', () => { sfxClick(); state.screen = 'home'; render(); });
+
+  // Learn — teach phase
+  on('btn-learn-prev',  'click', () => { sfxClick(); learnPrevCard(); });
+  on('btn-learn-replay','click', () => { sfxClick(); playMorseSequence(MORSE_TABLE[state.learnBatches[state.learnBatch][state.learnCardIndex]]); });
+  on('btn-learn-quiz',  'click', () => { sfxClick(); startBatchQuiz(); });
+  on('btn-learn-quit',  'click', () => { sfxClick(); state.screen = 'home'; render(); });
+  on('btn-teach-dot',   'click', () => { if (!state.resolving) { state.learnLetterInput += '.'; sfxDot();  updateTeachPracticeDisplay(); } });
+  on('btn-teach-dash',  'click', () => { if (!state.resolving) { state.learnLetterInput += '-'; sfxDash(); updateTeachPracticeDisplay(); } });
+  on('btn-teach-clear', 'click', () => { if (!state.resolving) { state.learnLetterInput = ''; updateTeachPracticeDisplay(); } });
+  on('btn-teach-submit','click', () => { if (!state.resolving) submitTeachPractice(); });
+
+  // Learn — teach phase (decode)
+  on('btn-teach-decode-submit', 'click', () => { if (!state.resolving) submitTeachDecode(); });
+  const teachDecodeInput = document.getElementById('teach-decode-input');
+  if (teachDecodeInput) {
+    teachDecodeInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') { e.preventDefault(); if (!state.resolving) submitTeachDecode(); }
+    });
+    teachDecodeInput.addEventListener('input', () => { teachDecodeInput.value = teachDecodeInput.value.toUpperCase(); });
+  }
+
+  // Learn — quiz phase (encode)
+  on('btn-quiz-dot',    'click', () => { if (!state.resolving) { state.learnLetterInput += '.'; sfxDot();  updateLearnQuizDisplay(); } });
+  on('btn-quiz-dash',   'click', () => { if (!state.resolving) { state.learnLetterInput += '-'; sfxDash(); updateLearnQuizDisplay(); } });
+  on('btn-quiz-clear',  'click', () => { if (!state.resolving) { state.learnLetterInput = ''; updateLearnQuizDisplay(); } });
+  on('btn-quiz-submit', 'click', () => { if (!state.resolving) submitQuizAnswer(); });
+
+  // Learn — quiz phase (decode)
+  on('btn-quiz-decode-submit', 'click', () => { if (!state.resolving) submitQuizDecodeAnswer(); });
+  const quizDecodeInput = document.getElementById('quiz-decode-input');
+  if (quizDecodeInput) {
+    quizDecodeInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') { e.preventDefault(); if (!state.resolving) submitQuizDecodeAnswer(); }
+    });
+    quizDecodeInput.addEventListener('input', () => { quizDecodeInput.value = quizDecodeInput.value.toUpperCase(); });
+  }
+
+  // Mode select
+  on('btn-mode-encode', 'click', () => {
+    sfxClick();
+    if (LEVEL_CONFIG[state.level].type === 'learn') {
+      state.learnMode = 'encode';
+      startLearn();
+    } else {
+      state.mode = 'encode';
+      startGame();
+    }
+  });
+  on('btn-mode-decode', 'click', () => {
+    sfxClick();
+    if (LEVEL_CONFIG[state.level].type === 'learn') {
+      state.learnMode = 'decode';
+      startLearn();
+    } else {
+      state.mode = 'decode';
+      startGame();
+    }
+  });
+  on('btn-back-levels', 'click', () => { sfxClick(); state.screen = 'level-select'; render(); });
+
+  // Playing — quit
+  on('btn-quit', 'click', async () => {
+    stopTimer();
+    const savedScore = state.score;
+    const savedLevel = state.level;
+    const savedMode  = state.mode;
+    state.screen = 'home';
+    resetGameState();
+    render();
+    if (savedScore > 0) {
+      // temporarily restore score context so maybePromptHighScore sees it
+      state.score = savedScore;
+      state.level = savedLevel;
+      state.mode  = savedMode;
+      await maybePromptHighScore();
+      state.score = 0;
+    }
+  });
+
+  // Encode buttons
+  on('btn-dot',   'click', () => handleDotPress());
+  on('btn-dash',  'click', () => handleDashPress());
+  on('btn-space', 'click', () => handleSpacePress());
+  on('btn-enter', 'click', () => handleEnterPress());
+
+  // Decode submit
+  on('btn-decode-submit', 'click', () => handleDecodeSubmit());
+  const decodeInput = document.getElementById('decode-input');
+  if (decodeInput) {
+    decodeInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') { e.preventDefault(); handleDecodeSubmit(); }
+    });
+  }
+
+  // Morse reference toggle
+  on('btn-ref-toggle', 'click', () => toggleMorseRef());
+
+  // Global keydown for encode mode
+  document.removeEventListener('keydown', handleKeydown);
+  if (state.screen === 'playing' && state.mode === 'encode') {
+    document.addEventListener('keydown', handleKeydown);
+  }
+}
+
+// =============================================================================
+// 7. GAME LOGIC
+// =============================================================================
+
+function startGame() {
+  resetGameState();
+  state.screen = 'playing';
+  generateNextClue();
+}
+
+function generateNextClue() {
+  resetQuestionState();
+  state.questionNum++;
+  state.clue = generateClue(state.level);
+  // Advance past any leading spaces (shouldn't happen but safety)
+  while (state.clue[state.letterIndex] === ' ') state.letterIndex++;
+  render();
+  if (state.level === 7) startTimer();
+}
+
+function getClueChars() {
+  return state.clue.split('').filter(ch => ch !== ' ');
+}
+
+function confirmCurrentLetter() {
+  // Record the morse entered for current letter
+  state.letterAnswers.push(state.letterInput);
+  state.letterInput = '';
+
+  // Advance letterIndex to next non-space char
+  state.letterIndex++;
+  while (state.letterIndex < state.clue.length && state.clue[state.letterIndex] === ' ') {
+    state.letterIndex++;
+  }
+}
+
+function submitEncode() {
+  if (state.resolving) return;
+
+  // Confirm the last letter if anything is pending
+  if (state.letterInput !== '' || state.letterAnswers.length < getClueChars().length) {
+    // If letterInput is empty but we haven't confirmed this letter yet, confirm with empty
+    if (state.letterAnswers.length < getClueChars().length) {
+      state.letterAnswers.push(state.letterInput);
+      state.letterInput = '';
+    }
+  }
+
+  // Build the user's attempted string from letterAnswers
+  const clueChars = getClueChars();
+  let correct = true;
+  for (let i = 0; i < clueChars.length; i++) {
+    const expected = encodeLetter(clueChars[i]);
+    const given = state.letterAnswers[i] || '';
+    if (given !== expected) { correct = false; break; }
+  }
+
+  resolveQuestion(correct);
+}
+
+function handleDecodeSubmit() {
+  if (state.resolving) return;
+  const ta = document.getElementById('decode-input');
+  if (!ta) return;
+  const raw = ta.value;
+  const userAns = raw.trim().toUpperCase().replace(/\s+/g, ' ');
+  const expected = state.clue.trim().toUpperCase().replace(/\s+/g, ' ');
+  resolveQuestion(userAns === expected);
+}
+
+function getStreakMultiplier() {
+  if (state.streak >= 8) return 3;
+  if (state.streak >= 5) return 2;
+  if (state.streak >= 3) return 1.5;
+  return 1;
+}
+
+function getMultiplierLabel(mult) {
+  if (mult >= 3) return '3X';
+  if (mult >= 2) return '2X';
+  if (mult >= 1.5) return '1.5X';
+  return '';
+}
+
+function resolveQuestion(correct) {
+  if (state.resolving) return;
+  state.resolving = true;
+
+  if (state.level === 7) stopTimer();
+
+  const prevMult = getStreakMultiplier();
+  let pts = 0;
+  if (correct) {
+    state.streak++;
+    const mult = getStreakMultiplier();
+    const base = 10 + (state.level === 7 ? calcTimeBonus() : 0);
+    pts = Math.floor(base * mult);
+    state.score += pts;
+    if (state.streak >= 3) sfxStreak(); else sfxCorrect();
+  } else {
+    state.streak = 0;
+    sfxWrong();
+  }
+
+  showResultOverlay(correct, pts);
+}
+
+function showResultOverlay(correct, pts) {
+  const overlay = document.createElement('div');
+  overlay.className = 'overlay';
+
+  const icon = correct ? '✓' : '✗';
+  const cardClass = correct ? 'correct-card' : 'wrong-card';
+  const titleText = correct ? 'CORRECT!' : 'WRONG';
+  const answerLine = correct
+    ? `<div class="result-answer">${state.clue}</div>`
+    : `<div class="result-answer">Answer: <span style="color:var(--success)">${state.clue}</span></div>`;
+  const ptsLine = correct
+    ? `<div class="result-points">+${pts} PTS</div>`
+    : `<div class="result-points" style="color:var(--muted);animation:none">+0 PTS</div>`;
+  const mult = getStreakMultiplier();
+  const multLabel = getMultiplierLabel(mult);
+  const streakLine = state.streak > 1
+    ? `<div class="result-streak">🔥 STREAK ×${state.streak}${multLabel ? ' · ' + multLabel + ' BONUS' : ''}</div>`
+    : '';
+
+  overlay.innerHTML = `
+    <div class="result-card ${cardClass}">
+      <span class="result-icon" style="color:${correct ? 'var(--success)' : 'var(--danger)'}">${icon}</span>
+      <div class="result-title ${correct ? 'correct' : 'wrong'}">${titleText}</div>
+      ${answerLine}
+      ${ptsLine}
+      ${streakLine}
+    </div>
+  `;
+
+  document.body.appendChild(overlay);
+
+  if (correct) spawnConfetti();
+
+  setTimeout(() => {
+    overlay.remove();
+    document.querySelectorAll('.confetti-particle').forEach(p => p.remove());
+    if (state.level !== 7 && state.questionNum >= state.totalQuestions) {
+      finishGame();
+    } else {
+      generateNextClue();
+    }
+  }, 1500);
+}
+
+async function finishGame() {
+  const savedScore = state.score;
+  const savedLevel = state.level;
+  const savedMode  = state.mode;
+
+  const cfg = LEVEL_CONFIG[savedLevel];
+  const overlay = document.createElement('div');
+  overlay.className = 'overlay';
+  overlay.innerHTML = `
+    <div class="result-card correct-card" style="max-width:340px">
+      <span class="result-icon" style="color:var(--amber)">★</span>
+      <div class="result-title correct">LEVEL COMPLETE!</div>
+      <div class="result-answer">${cfg ? cfg.name : 'Level ' + savedLevel}</div>
+      <div class="result-points" style="font-size:1.8rem">FINAL SCORE: ${savedScore}</div>
+      <button class="btn btn-action" id="btn-finish-ok" style="margin-top:1rem;width:100%">CONTINUE</button>
+    </div>
+  `;
+  document.body.appendChild(overlay);
+  spawnConfetti();
+
+  await new Promise(resolve => {
+    const btn = document.getElementById('btn-finish-ok');
+    if (btn) btn.addEventListener('click', resolve);
+  });
+
+  overlay.remove();
+  document.querySelectorAll('.confetti-particle').forEach(p => p.remove());
+
+  state.screen = 'home';
+  resetGameState();
+  render();
+
+  if (savedScore > 0) {
+    state.score = savedScore;
+    state.level = savedLevel;
+    state.mode  = savedMode;
+    await maybePromptHighScore();
+    state.score = 0;
+  }
+}
+
+function spawnConfetti() {
+  const colors = ['#fbbf24','#f472b6','#a78bfa','#22d3ee','#4ade80','#f87171'];
+  for (let i = 0; i < 32; i++) {
+    const p = document.createElement('div');
+    p.className = 'confetti-particle';
+    p.style.cssText = `
+      left:${Math.random()*100}vw;
+      top:${-8 - Math.random()*20}px;
+      background:${colors[i % colors.length]};
+      animation: confettiFall ${0.9 + Math.random()*0.7}s ease-in ${Math.random()*0.4}s forwards;
+      transform: rotate(${Math.random()*360}deg);
+      width:${6+Math.random()*6}px;
+      height:${6+Math.random()*6}px;
+      border-radius:${Math.random()>0.5?'50%':'2px'};
+    `;
+    document.body.appendChild(p);
+  }
+}
+
+// =============================================================================
+// 8. LEARN MODE
+// =============================================================================
+
+const LEARN_BATCH_SIZE = 4;
+
+function startLearn() {
+  const chars = LEVEL_CONFIG[state.level].chars;
+  const batches = [];
+  for (let i = 0; i < chars.length; i += LEARN_BATCH_SIZE) {
+    batches.push(chars.slice(i, i + LEARN_BATCH_SIZE));
+  }
+  state.learnBatches = batches;
+  state.learnBatch = 0;
+  state.learnCardIndex = 0;
+  state.learnPhase = 'teach';
+  state.learnQuizResults = [];
+  state.learnLetterInput = '';
+  state.learnTeachConfirmed = false;
+  state.screen = 'learning';
+  render();
+  setTimeout(() => playMorseSequence(MORSE_TABLE[batches[0][0]]), 400);
+}
+
+function playMorseSequence(code) {
+  const dotMs = 110, dashMs = 330, gapMs = 130;
+  let t = 0;
+  for (const c of code) {
+    const dur = c === '.' ? dotMs : dashMs;
+    setTimeout(() => playTone(700, dur / 1000, 'sine', 0.28), t);
+    t += dur + gapMs;
+  }
+}
+
+function learnNextCard() {
+  const batch = state.learnBatches[state.learnBatch];
+  if (state.learnCardIndex < batch.length - 1) {
+    state.learnCardIndex++;
+    state.learnLetterInput = '';
+    state.learnTeachConfirmed = false;
+    render();
+    setTimeout(() => playMorseSequence(MORSE_TABLE[batch[state.learnCardIndex]]), 200);
+  }
+}
+
+function learnPrevCard() {
+  if (state.learnCardIndex > 0) {
+    state.learnCardIndex--;
+    state.learnLetterInput = '';
+    state.learnTeachConfirmed = false;
+    const batch = state.learnBatches[state.learnBatch];
+    render();
+    setTimeout(() => playMorseSequence(MORSE_TABLE[batch[state.learnCardIndex]]), 200);
+  }
+}
+
+function submitTeachPractice() {
+  const batch = state.learnBatches[state.learnBatch];
+  const ch = batch[state.learnCardIndex];
+  const expected = MORSE_TABLE[ch];
+  const given = state.learnLetterInput;
+  const correct = given === expected;
+
+  if (correct) {
+    sfxCorrect();
+    state.learnTeachConfirmed = true;
+    state.resolving = true;
+    const isLast = state.learnCardIndex === batch.length - 1;
+    // Brief flash then auto-advance
+    render();
+    setTimeout(() => {
+      state.resolving = false;
+      if (isLast) {
+        // Stay on last card — user clicks QUIZ TIME
+        render();
+      } else {
+        learnNextCard();
+      }
+    }, 800);
+  } else {
+    sfxWrong();
+    // Shake the display, then clear input for retry
+    const display = document.getElementById('teach-morse-display');
+    if (display) {
+      display.style.animation = 'none';
+      display.offsetHeight; // force reflow
+      display.style.animation = 'shake 0.4s ease';
+    }
+    setTimeout(() => {
+      state.learnLetterInput = '';
+      updateTeachPracticeDisplay();
+    }, 500);
+  }
+}
+
+function updateTeachPracticeDisplay() {
+  const el = document.getElementById('teach-morse-display');
+  if (!el) return;
+  if (state.learnLetterInput) {
+    const chars = state.learnLetterInput.split('');
+    el.innerHTML = chars.map((c, i) =>
+      i === chars.length - 1
+        ? `<span class="morse-char new">${c}</span>`
+        : `<span class="morse-char">${c}</span>`
+    ).join('');
+  } else {
+    el.innerHTML = '<span style="color:var(--muted);font-size:0.85rem;letter-spacing:1px">YOUR TURN — TAP · OR −</span>';
+  }
+}
+
+function startBatchQuiz() {
+  state.learnPhase = 'quiz';
+  state.learnCardIndex = 0;
+  state.learnQuizResults = [];
+  state.learnLetterInput = '';
+  render();
+  // Auto-play morse for decode quiz
+  if (state.learnMode === 'decode') {
+    const batch = state.learnBatches[state.learnBatch];
+    setTimeout(() => playMorseSequence(MORSE_TABLE[batch[0]]), 400);
+  }
+}
+
+function updateLearnQuizDisplay() {
+  const el = document.getElementById('quiz-morse-display');
+  if (!el) return;
+  if (state.learnLetterInput) {
+    const chars = state.learnLetterInput.split('');
+    el.innerHTML = chars.map((c, i) =>
+      i === chars.length - 1
+        ? `<span class="morse-char new">${c}</span>`
+        : `<span class="morse-char">${c}</span>`
+    ).join('');
+  } else {
+    el.innerHTML = '<span style="color:var(--muted);font-size:0.85rem;letter-spacing:1px">TAP · OR −</span>';
+  }
+}
+
+function submitTeachDecode() {
+  const batch = state.learnBatches[state.learnBatch];
+  const ch = batch[state.learnCardIndex];
+  const input = document.getElementById('teach-decode-input');
+  if (!input) return;
+  const given = input.value.trim().toUpperCase();
+  if (!given) return;
+
+  if (given === ch) {
+    sfxCorrect();
+    state.learnTeachConfirmed = true;
+    state.resolving = true;
+    const isLast = state.learnCardIndex === batch.length - 1;
+    render();
+    setTimeout(() => {
+      state.resolving = false;
+      if (isLast) {
+        render();
+      } else {
+        learnNextCard();
+      }
+    }, 800);
+  } else {
+    sfxWrong();
+    const inputEl = document.getElementById('teach-decode-input');
+    if (inputEl) {
+      inputEl.style.animation = 'none';
+      inputEl.offsetHeight;
+      inputEl.style.animation = 'shake 0.4s ease';
+    }
+    setTimeout(() => {
+      if (inputEl) { inputEl.value = ''; inputEl.focus(); }
+    }, 500);
+  }
+}
+
+function submitQuizDecodeAnswer() {
+  state.resolving = true;
+  const batch = state.learnBatches[state.learnBatch];
+  const ch = batch[state.learnCardIndex];
+  const expected = ch;
+  const input = document.getElementById('quiz-decode-input');
+  const given = input ? input.value.trim().toUpperCase() : '';
+  const correct = given === expected;
+  const morse = MORSE_TABLE[ch];
+  state.learnQuizResults.push(correct);
+
+  if (correct) sfxCorrect(); else sfxWrong();
+
+  const overlay = document.createElement('div');
+  overlay.className = 'overlay';
+  const expectedDisplay = morse.split('').map(c => c === '.' ? '·' : '−').join(' ');
+  overlay.innerHTML = `
+    <div class="result-card ${correct ? 'correct-card' : 'wrong-card'}" style="min-width:240px">
+      <span class="result-icon" style="color:${correct ? 'var(--success)' : 'var(--danger)'}">${correct ? '✓' : '✗'}</span>
+      <div class="result-title ${correct ? 'correct' : 'wrong'}">${correct ? 'CORRECT!' : 'WRONG'}</div>
+      <div style="font-size:2.8rem;color:var(--amber);margin:8px 0;font-weight:bold;
+        filter:drop-shadow(0 0 10px rgba(251,191,36,0.5))">${ch}</div>
+      <div style="font-size:1.6rem;color:var(--teal);letter-spacing:8px;
+        text-shadow:0 0 10px rgba(34,211,238,0.6)">${expectedDisplay}</div>
+      ${!correct ? `<div style="font-size:0.78rem;color:var(--muted);margin-top:10px">
+        You entered: <span style="color:var(--danger)">${given || '(nothing)'}</span></div>` : ''}
+    </div>
+  `;
+  document.body.appendChild(overlay);
+  if (correct) spawnConfetti();
+
+  setTimeout(() => {
+    overlay.remove();
+    document.querySelectorAll('.confetti-particle').forEach(p => p.remove());
+    state.resolving = false;
+    if (state.learnCardIndex < batch.length - 1) {
+      state.learnCardIndex++;
+      state.learnLetterInput = '';
+      render();
+      // Auto-play morse for next decode quiz question
+      if (state.learnMode === 'decode') {
+        const nextCh = batch[state.learnCardIndex];
+        setTimeout(() => playMorseSequence(MORSE_TABLE[nextCh]), 300);
+      }
+    } else {
+      finishBatchQuiz();
+    }
+  }, 1500);
+}
+
+function submitQuizAnswer() {
+  state.resolving = true;
+  const batch = state.learnBatches[state.learnBatch];
+  const ch = batch[state.learnCardIndex];
+  const expected = MORSE_TABLE[ch];
+  const given = state.learnLetterInput;
+  const correct = given === expected;
+  state.learnQuizResults.push(correct);
+
+  if (correct) sfxCorrect(); else sfxWrong();
+
+  const overlay = document.createElement('div');
+  overlay.className = 'overlay';
+  const expectedDisplay = expected.split('').map(c => c === '.' ? '·' : '−').join(' ');
+  overlay.innerHTML = `
+    <div class="result-card ${correct ? 'correct-card' : 'wrong-card'}" style="min-width:240px">
+      <span class="result-icon" style="color:${correct ? 'var(--success)' : 'var(--danger)'}">${correct ? '✓' : '✗'}</span>
+      <div class="result-title ${correct ? 'correct' : 'wrong'}">${correct ? 'CORRECT!' : 'WRONG'}</div>
+      <div style="font-size:2.8rem;color:var(--amber);margin:8px 0;font-weight:bold;
+        filter:drop-shadow(0 0 10px rgba(251,191,36,0.5))">${ch}</div>
+      <div style="font-size:1.6rem;color:var(--teal);letter-spacing:8px;
+        text-shadow:0 0 10px rgba(34,211,238,0.6)">${expectedDisplay}</div>
+      ${!correct ? `<div style="font-size:0.78rem;color:var(--muted);margin-top:10px">
+        You entered: <span style="color:var(--danger)">${given || '(nothing)'}</span></div>` : ''}
+    </div>
+  `;
+  document.body.appendChild(overlay);
+  if (correct) spawnConfetti();
+
+  setTimeout(() => {
+    overlay.remove();
+    document.querySelectorAll('.confetti-particle').forEach(p => p.remove());
+    state.resolving = false;
+    if (state.learnCardIndex < batch.length - 1) {
+      state.learnCardIndex++;
+      state.learnLetterInput = '';
+      render();
+    } else {
+      finishBatchQuiz();
+    }
+  }, 1500);
+}
+
+function finishBatchQuiz() {
+  const results = state.learnQuizResults;
+  const wrongCount = results.filter(r => !r).length;
+  const wrongRate = wrongCount / results.length;
+
+  if (wrongRate > 0.30) {
+    // >30% wrong — review this batch again
+    const overlay = document.createElement('div');
+    overlay.className = 'overlay';
+    overlay.innerHTML = `
+      <div class="result-card wrong-card" style="min-width:260px;padding:28px 24px">
+        <span class="result-icon" style="color:var(--danger)">↺</span>
+        <div class="result-title wrong">LET'S REVIEW</div>
+        <div style="font-size:0.88rem;color:var(--muted);margin:12px 0;line-height:1.7">
+          You missed <span style="color:var(--danger)">${wrongCount} of ${results.length}</span>.<br>
+          Let's go through this batch again!
+        </div>
+        <button class="btn btn-primary" id="btn-retry-ok" style="min-height:50px">TRY AGAIN →</button>
+      </div>
+    `;
+    document.body.appendChild(overlay);
+    document.getElementById('btn-retry-ok').addEventListener('click', () => {
+      sfxClick();
+      overlay.remove();
+      state.learnPhase = 'teach';
+      state.learnCardIndex = 0;
+      state.learnQuizResults = [];
+      state.learnLetterInput = '';
+      state.learnTeachConfirmed = false;
+      render();
+      setTimeout(() => {
+        const batch = state.learnBatches[state.learnBatch];
+        playMorseSequence(MORSE_TABLE[batch[0]]);
+      }, 300);
+    });
+  } else if (state.learnBatch < state.learnBatches.length - 1) {
+    // Batch passed — next batch
+    sfxStreak();
+    const overlay = document.createElement('div');
+    overlay.className = 'overlay';
+    overlay.innerHTML = `
+      <div class="result-card correct-card" style="min-width:260px;padding:28px 24px">
+        <span class="result-icon" style="color:var(--success)">✓</span>
+        <div class="result-title correct">BATCH DONE!</div>
+        <div style="font-size:0.88rem;color:var(--muted);margin:10px 0">Next group coming up!</div>
+        <button class="btn btn-primary" id="btn-batch-next" style="min-height:50px">CONTINUE →</button>
+      </div>
+    `;
+    document.body.appendChild(overlay);
+    spawnConfetti();
+    document.getElementById('btn-batch-next').addEventListener('click', () => {
+      sfxClick();
+      overlay.remove();
+      document.querySelectorAll('.confetti-particle').forEach(p => p.remove());
+      state.learnBatch++;
+      state.learnPhase = 'teach';
+      state.learnCardIndex = 0;
+      state.learnQuizResults = [];
+      state.learnLetterInput = '';
+      state.learnTeachConfirmed = false;
+      render();
+      setTimeout(() => {
+        const batch = state.learnBatches[state.learnBatch];
+        playMorseSequence(MORSE_TABLE[batch[0]]);
+      }, 300);
+    });
+  } else {
+    // All batches complete!
+    sfxStreak();
+    setTimeout(() => sfxStreak(), 400);
+    const typeWord = state.level === 1 ? 'LETTERS' : 'NUMBERS';
+    const practiceLevel = state.level + 2;
+    const overlay = document.createElement('div');
+    overlay.className = 'overlay';
+    overlay.innerHTML = `
+      <div class="result-card correct-card" style="min-width:280px;padding:32px 24px">
+        <span class="result-icon" style="font-size:3rem">★</span>
+        <div class="result-title correct">ALL ${typeWord} DONE!</div>
+        <div style="font-size:0.88rem;color:var(--muted);margin:12px 0;line-height:1.7">
+          You've studied every ${typeWord.toLowerCase().slice(0, -1)}.<br>
+          Time to put it into practice!
+        </div>
+        <div class="btn-stack" style="gap:10px">
+          <button class="btn btn-primary" id="btn-learn-done-practice" style="min-height:50px">PRACTICE NOW →</button>
+          <button class="btn btn-secondary" id="btn-learn-done-home" style="min-height:44px;font-size:0.85rem">BACK TO MENU</button>
+        </div>
+      </div>
+    `;
+    document.body.appendChild(overlay);
+    spawnConfetti();
+    document.getElementById('btn-learn-done-practice').addEventListener('click', () => {
+      sfxClick();
+      overlay.remove();
+      document.querySelectorAll('.confetti-particle').forEach(p => p.remove());
+      state.level = practiceLevel;
+      state.screen = 'mode-select';
+      render();
+    });
+    document.getElementById('btn-learn-done-home').addEventListener('click', () => {
+      sfxClick();
+      overlay.remove();
+      document.querySelectorAll('.confetti-particle').forEach(p => p.remove());
+      state.screen = 'home';
+      render();
+    });
+  }
+}
+
+function renderLearning() {
+  return state.learnPhase === 'teach' ? renderLearnTeach() : renderLearnQuiz();
+}
+
+function renderLearnTeach() {
+  const batch = state.learnBatches[state.learnBatch];
+  const ch = batch[state.learnCardIndex];
+  const morse = MORSE_TABLE[ch];
+  const morseDisplay = morse.split('').map(c => c === '.' ? '·' : '−').join(' ');
+  const batchNum = state.learnBatch + 1;
+  const totalBatches = state.learnBatches.length;
+  const isLast = state.learnCardIndex === batch.length - 1;
+  const isDecode = state.learnMode === 'decode';
+
+  const progressDots = batch.map((_, i) => {
+    let bg = i < state.learnCardIndex ? 'var(--success)' : i === state.learnCardIndex ? 'var(--amber)' : 'rgba(255,255,255,0.12)';
+    return `<div class="learn-progress-dot" style="background:${bg}"></div>`;
+  }).join('');
+
+  const batchStrip = isDecode
+    ? batch.map((c, i) => `
+      <div class="learn-batch-item" style="opacity:${i === state.learnCardIndex ? '1' : '0.35'}">
+        <div class="learn-batch-code" style="font-size:0.8rem">${MORSE_TABLE[c]}</div>
+      </div>
+    `).join('')
+    : batch.map((c, i) => `
+      <div class="learn-batch-item" style="opacity:${i === state.learnCardIndex ? '1' : '0.35'}">
+        <div class="learn-batch-char">${c}</div>
+        <div class="learn-batch-code">${MORSE_TABLE[c]}</div>
+      </div>
+    `).join('');
+
+  const modeBadge = isDecode
+    ? `<span class="mode-badge decode">DECODE</span>`
+    : `<span class="mode-badge" style="background:rgba(167,139,250,0.15);color:var(--purple);border:1px solid rgba(167,139,250,0.35)">LEARN</span>`;
+
+  let practiceSection;
+  if (isDecode) {
+    // Decode teach: show morse, hide letter, user types the letter
+    practiceSection = state.learnTeachConfirmed
+      ? `<div style="text-align:center;margin:12px 0">
+          <span style="color:var(--success);font-size:1.4rem;font-weight:bold;text-shadow:0 0 12px rgba(34,197,94,0.6)">✓ CORRECT!</span>
+        </div>
+        <div class="btn-stack" style="margin-top:8px">
+          ${isLast
+            ? `<button class="btn btn-teal" id="btn-learn-quiz" style="letter-spacing:3px">QUIZ TIME →</button>`
+            : ''}
+        </div>`
+      : `<div style="text-align:center;margin:10px 0 4px">
+          <div style="font-size:0.7rem;color:var(--muted);letter-spacing:3px;margin-bottom:8px">WHAT LETTER IS THIS?</div>
+          <input type="text" id="teach-decode-input" class="decode-learn-input" maxlength="1" placeholder="?" autocomplete="off" autocorrect="off" spellcheck="false" />
+        </div>
+        <div class="btn-stack" style="margin-top:8px">
+          <button class="btn btn-action" id="btn-teach-decode-submit" style="min-height:64px">SUBMIT</button>
+          <button class="btn btn-secondary" id="btn-learn-replay"
+            style="font-size:0.85rem;letter-spacing:2px;min-height:44px">▶ PLAY SOUND</button>
+          ${state.learnCardIndex > 0
+            ? `<button class="btn btn-secondary" id="btn-learn-prev" style="font-size:0.85rem;min-height:44px">← BACK</button>`
+            : ''}
+        </div>`;
+  } else {
+    // Encode teach: existing flow
+    practiceSection = state.learnTeachConfirmed
+      ? `<div style="text-align:center;margin:12px 0">
+          <span style="color:var(--success);font-size:1.4rem;font-weight:bold;text-shadow:0 0 12px rgba(34,197,94,0.6)">✓ CORRECT!</span>
+        </div>
+        <div class="btn-stack" style="margin-top:8px">
+          ${isLast
+            ? `<button class="btn btn-teal" id="btn-learn-quiz" style="letter-spacing:3px">QUIZ TIME →</button>`
+            : ''}
+        </div>`
+      : `<div style="text-align:center;margin:10px 0 4px">
+          <div style="font-size:0.7rem;color:var(--muted);letter-spacing:3px;margin-bottom:8px">NOW YOU TRY</div>
+          <div class="morse-input-display" id="teach-morse-display">
+            <span style="color:var(--muted);font-size:0.85rem;letter-spacing:1px">YOUR TURN — TAP · OR −</span>
+          </div>
+        </div>
+        <div class="btn-grid-2" style="margin-top:8px">
+          <button class="btn btn-morse" id="btn-teach-dot">·</button>
+          <button class="btn btn-morse" id="btn-teach-dash">−</button>
+        </div>
+        <div class="btn-grid-2">
+          <button class="btn btn-secondary" id="btn-teach-clear" style="min-height:64px;font-size:0.85rem;letter-spacing:1px">CLEAR</button>
+          <button class="btn btn-action" id="btn-teach-submit" style="min-height:64px">SUBMIT</button>
+        </div>
+        <div class="btn-stack" style="margin-top:6px">
+          <button class="btn btn-secondary" id="btn-learn-replay"
+            style="font-size:0.85rem;letter-spacing:2px;min-height:44px">▶ PLAY SOUND</button>
+          ${state.learnCardIndex > 0
+            ? `<button class="btn btn-secondary" id="btn-learn-prev" style="font-size:0.85rem;min-height:44px">← BACK</button>`
+            : ''}
+        </div>`;
+  }
+
+  return `
+    <div class="top-bar">
+      <button class="quit-btn" id="btn-learn-quit">✕ QUIT</button>
+      <span class="level-badge">LVL ${state.level}</span>
+      ${modeBadge}
+    </div>
+    <div class="subtitle" style="margin-bottom:10px;font-size:0.72rem">
+      BATCH ${batchNum} / ${totalBatches} &nbsp;·&nbsp; CARD ${state.learnCardIndex + 1} / ${batch.length}
+    </div>
+    <div class="learn-progress">${progressDots}</div>
+    <div class="learn-card">
+      ${isDecode
+        ? `<div class="learn-morse">${morseDisplay}</div>
+           <div style="font-size:0.7rem;color:var(--muted);letter-spacing:3px;margin-top:4px">${morse}</div>`
+        : `<span class="learn-char">${ch}</span>
+           <div class="learn-morse">${morseDisplay}</div>
+           <div style="font-size:0.7rem;color:var(--muted);letter-spacing:3px;margin-top:4px">${morse}</div>`
+      }
+    </div>
+    <div class="learn-batch-strip">${batchStrip}</div>
+    ${practiceSection}
+  `;
+}
+
+function renderLearnQuiz() {
+  const batch = state.learnBatches[state.learnBatch];
+  const ch = batch[state.learnCardIndex];
+  const morse = MORSE_TABLE[ch];
+  const qNum = state.learnCardIndex + 1;
+  const total = batch.length;
+  const isDecode = state.learnMode === 'decode';
+
+  const progressDots = batch.map((_, i) => {
+    let bg;
+    if (i < state.learnCardIndex) {
+      bg = state.learnQuizResults[i] ? 'var(--success)' : 'var(--danger)';
+    } else if (i === state.learnCardIndex) {
+      bg = 'var(--amber)';
+    } else {
+      bg = 'rgba(255,255,255,0.12)';
+    }
+    return `<div class="learn-progress-dot" style="background:${bg}"></div>`;
+  }).join('');
+
+  if (isDecode) {
+    // Decode quiz: play sound only (no morse shown), user types letter
+    return `
+      <div class="top-bar">
+        <button class="quit-btn" id="btn-learn-quit">✕ QUIT</button>
+        <span class="level-badge">LVL ${state.level}</span>
+        <span class="mode-badge" style="background:rgba(34,211,238,0.12);color:var(--teal);border:1px solid rgba(34,211,238,0.3)">QUIZ</span>
+      </div>
+      <div class="subtitle" style="margin-bottom:10px;font-size:0.72rem">QUESTION ${qNum} / ${total}</div>
+      <div class="learn-progress">${progressDots}</div>
+      <div class="learn-card" style="padding:32px 20px">
+        <div style="font-size:0.75rem;color:var(--muted);letter-spacing:3px;margin-bottom:12px">DECODE THIS SOUND</div>
+        <div style="font-size:3rem;color:var(--teal);text-shadow:0 0 18px rgba(34,211,238,0.5)">♪</div>
+      </div>
+      <div style="text-align:center;margin:10px 0 4px">
+        <input type="text" id="quiz-decode-input" class="decode-learn-input" maxlength="1" placeholder="?" autocomplete="off" autocorrect="off" spellcheck="false" />
+      </div>
+      <div class="btn-stack" style="margin-top:8px">
+        <button class="btn btn-action" id="btn-quiz-decode-submit" style="min-height:64px">SUBMIT</button>
+        <button class="btn btn-secondary" id="btn-learn-replay"
+          style="font-size:0.85rem;letter-spacing:2px;min-height:44px">▶ PLAY AGAIN</button>
+      </div>
+    `;
+  }
+
+  // Encode quiz: existing flow
+  const morseChars = state.learnLetterInput
+    ? state.learnLetterInput.split('').map(c => `<span class="morse-char">${c}</span>`).join('')
+    : '<span style="color:var(--muted);font-size:0.85rem;letter-spacing:1px">TAP · OR −</span>';
+
+  return `
+    <div class="top-bar">
+      <button class="quit-btn" id="btn-learn-quit">✕ QUIT</button>
+      <span class="level-badge">LVL ${state.level}</span>
+      <span class="mode-badge" style="background:rgba(34,211,238,0.12);color:var(--teal);border:1px solid rgba(34,211,238,0.3)">QUIZ</span>
+    </div>
+    <div class="subtitle" style="margin-bottom:10px;font-size:0.72rem">QUESTION ${qNum} / ${total}</div>
+    <div class="learn-progress">${progressDots}</div>
+    <div class="learn-card" style="padding:32px 20px">
+      <div style="font-size:0.75rem;color:var(--muted);letter-spacing:3px;margin-bottom:12px">ENCODE THIS CHARACTER</div>
+      <span class="learn-char">${ch}</span>
+    </div>
+    <div class="morse-input-display" id="quiz-morse-display">${morseChars}</div>
+    <div class="btn-grid-2" style="margin-top:8px">
+      <button class="btn btn-morse" id="btn-quiz-dot">·</button>
+      <button class="btn btn-morse" id="btn-quiz-dash">−</button>
+    </div>
+    <div class="btn-grid-2">
+      <button class="btn btn-secondary" id="btn-quiz-clear" style="min-height:64px;font-size:0.85rem;letter-spacing:1px">CLEAR</button>
+      <button class="btn btn-action" id="btn-quiz-submit" style="min-height:64px">SUBMIT</button>
+    </div>
+  `;
+}
+
+// =============================================================================
+// 9. MORSE INPUT HANDLERS
+// =============================================================================
+
+function handleDotPress() {
+  if (state.resolving || state.screen !== 'playing' || state.mode !== 'encode') return;
+  state.letterInput += '.';
+  sfxDot();
+  updateMorseInputDisplay();
+}
+
+function handleDashPress() {
+  if (state.resolving || state.screen !== 'playing' || state.mode !== 'encode') return;
+  state.letterInput += '-';
+  sfxDash();
+  updateMorseInputDisplay();
+}
+
+function handleSpacePress() {
+  if (state.resolving || state.screen !== 'playing' || state.mode !== 'encode') return;
+
+  const clueChars = getClueChars();
+  const isLastLetter = (state.letterAnswers.length === clueChars.length - 1);
+
+  if (isLastLetter) {
+    submitEncode();
+    return;
+  }
+
+  sfxConfirm();
+  confirmCurrentLetter();
+  updateMorseInputDisplay();
+  updateClueDisplay();
+}
+
+function handleEnterPress() {
+  if (state.resolving || state.screen !== 'playing' || state.mode !== 'encode') return;
+  submitEncode();
+}
+
+function handleKeydown(e) {
+  if (state.screen !== 'playing' || state.mode !== 'encode') return;
+  if (e.key === '.') { e.preventDefault(); handleDotPress(); }
+  else if (e.key === '-') { e.preventDefault(); handleDashPress(); }
+  else if (e.key === ' ') { e.preventDefault(); handleSpacePress(); }
+  else if (e.key === 'Enter') { e.preventDefault(); handleEnterPress(); }
+}
+
+// =============================================================================
+// 9. TIMER
+// =============================================================================
+
+function startTimer() {
+  state.timer = 60;
+  stopTimer();
+  state.timerInterval = setInterval(tickTimer, 1000);
+}
+
+function tickTimer() {
+  state.timer--;
+  const el = document.getElementById('timer-display');
+  if (el) {
+    el.textContent = state.timer + 's';
+    if (state.timer <= 15) el.classList.add('urgent');
+    else el.classList.remove('urgent');
+  }
+
+  if (state.timer <= 15 && state.timer > 0) sfxTimerUrgent();
+
+  if (state.timer <= 0) {
+    stopTimer();
+    if (!state.resolving) resolveQuestion(false);
+  }
+}
+
+function stopTimer() {
+  if (state.timerInterval) {
+    clearInterval(state.timerInterval);
+    state.timerInterval = null;
+  }
+}
+
+function calcTimeBonus() {
+  return Math.floor(state.timer / 2);
+}
+
+// =============================================================================
+// 10. HELPERS
+// =============================================================================
+
+function updateMorseInputDisplay() {
+  const el = document.getElementById('morse-input-display');
+  if (!el) return;
+  if (state.letterInput) {
+    const chars = state.letterInput.split('');
+    // Animate last char
+    el.innerHTML = chars.map((c, i) =>
+      i === chars.length - 1
+        ? `<span class="morse-char new">${c}</span>`
+        : `<span class="morse-char">${c}</span>`
+    ).join('');
+  } else {
+    el.innerHTML = '<span style="color:var(--muted);font-size:0.85rem;letter-spacing:1px">TAP · OR −</span>';
+  }
+}
+
+function updateClueDisplay() {
+  const el = document.getElementById('clue-display');
+  if (!el) return;
+  el.innerHTML = renderClueHighlighted();
+}
+
+function updateScoreDisplay() {
+  const s = document.getElementById('score-display');
+  if (s) s.textContent = state.score;
+  const st = document.getElementById('streak-display');
+  if (st) st.textContent = state.streak;
+}
+
+function toggleMorseRef() {
+  state.showMorseRef = !state.showMorseRef;
+  render();
+}
+
+// =============================================================================
+// 11. HIGH SCORES
+// =============================================================================
+
+const API_BASE = 'api';
+
+async function fetchScores() {
+  try {
+    const r = await fetch(`${API_BASE}/scores.php`);
+    if (!r.ok) throw new Error('fetch failed');
+    return await r.json();
+  } catch(e) {
+    return [];
+  }
+}
+
+async function saveScore(name, score, level, mode) {
+  try {
+    const r = await fetch(`${API_BASE}/scores.php`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ name, score, level, mode })
+    });
+    if (!r.ok) throw new Error('save failed');
+    return await r.json();
+  } catch(e) {
+    return null;
+  }
+}
+
+async function showHighScores() {
+  const overlay = document.createElement('div');
+  overlay.className = 'overlay';
+  overlay.id = 'scores-overlay';
+  overlay.innerHTML = `
+    <div class="result-card" style="max-width:380px;padding:28px 24px">
+      <div style="font-size:1.6rem;margin-bottom:4px">🏆</div>
+      <div class="result-title" style="color:var(--amber);margin-bottom:16px">HIGH SCORES</div>
+      <div id="scores-list" style="font-size:0.85rem;color:var(--muted);letter-spacing:1px">Loading...</div>
+      <button class="btn btn-secondary" id="btn-close-scores" style="margin-top:18px;min-height:44px;font-size:0.85rem">CLOSE</button>
+    </div>
+  `;
+  document.body.appendChild(overlay);
+  document.getElementById('btn-close-scores').addEventListener('click', () => { sfxClick(); overlay.remove(); });
+
+  const scores = await fetchScores();
+  const list = document.getElementById('scores-list');
+  if (!list) return;
+
+  if (!scores || scores.length === 0) {
+    list.innerHTML = '<div style="color:var(--muted)">No scores yet. Be the first!</div>';
+    return;
+  }
+
+  list.innerHTML = scores.slice(0, 10).map((s, i) => `
+    <div style="display:flex;justify-content:space-between;align-items:center;padding:7px 10px;
+      background:${i % 2 === 0 ? 'rgba(167,139,250,0.07)' : 'transparent'};border-radius:6px;gap:10px">
+      <span style="color:${i === 0 ? 'var(--amber)' : i === 1 ? '#94a3b8' : i === 2 ? '#b45309' : 'var(--muted)'};min-width:22px;font-weight:bold">${i+1}.</span>
+      <span style="flex:1;color:var(--text);overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${escHtml(s.name)}</span>
+      <span style="color:var(--purple);font-size:0.72rem">LVL${s.level} ${s.mode.toUpperCase()}</span>
+      <span style="color:var(--amber);font-weight:bold;min-width:44px;text-align:right">${s.score}</span>
+    </div>
+  `).join('');
+}
+
+function escHtml(str) {
+  return String(str).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+async function maybePromptHighScore() {
+  if (state.score === 0) return;
+  const scores = await fetchScores();
+  const isHighScore = scores.length < 10 || state.score > (scores[scores.length - 1]?.score || 0);
+  if (!isHighScore) return;
+
+  const overlay = document.createElement('div');
+  overlay.className = 'overlay';
+  overlay.id = 'name-overlay';
+  overlay.innerHTML = `
+    <div class="result-card correct-card" style="max-width:340px;padding:28px 24px">
+      <div style="font-size:2rem;margin-bottom:8px">🏆</div>
+      <div class="result-title correct" style="margin-bottom:6px">NEW HIGH SCORE!</div>
+      <div style="font-size:1.3rem;color:var(--amber);font-weight:bold;margin-bottom:18px;text-shadow:0 0 10px rgba(251,191,36,0.6)">${state.score} PTS</div>
+      <input id="name-input" type="text" maxlength="20" placeholder="ENTER YOUR NAME"
+        style="width:100%;background:var(--card2);border:2px solid rgba(251,191,36,0.4);border-radius:8px;
+        color:var(--text);font-family:'Courier New',monospace;font-size:1rem;padding:10px 12px;
+        outline:none;letter-spacing:2px;text-transform:uppercase;text-align:center;margin-bottom:14px"
+      />
+      <div class="btn-grid-2" style="gap:10px">
+        <button class="btn btn-secondary" id="btn-skip-name" style="min-height:44px;font-size:0.85rem">SKIP</button>
+        <button class="btn btn-primary" id="btn-save-name" style="min-height:44px">SAVE</button>
+      </div>
+    </div>
+  `;
+  document.body.appendChild(overlay);
+
+  const input = document.getElementById('name-input');
+  setTimeout(() => input && input.focus(), 60);
+
+  const scoreToSave = state.score;
+  const levelToSave = state.level;
+  const modeToSave  = state.mode;
+  const doSave = async () => {
+    const name = (input.value.trim().toUpperCase() || 'ANONYMOUS').slice(0, 20);
+    sfxCorrect();
+    overlay.remove();
+    await saveScore(name, scoreToSave, levelToSave, modeToSave);
+  };
+
+  document.getElementById('btn-save-name').addEventListener('click', doSave);
+  document.getElementById('btn-skip-name').addEventListener('click', () => { sfxClick(); overlay.remove(); });
+  input.addEventListener('keydown', e => { if (e.key === 'Enter') doSave(); });
+  input.addEventListener('input', () => { input.value = input.value.toUpperCase(); });
+}
+
+// =============================================================================
+// 12. BOOT (was 11)
+// =============================================================================
+
+function init() {
+  // Build reverse lookup
+  MORSE_REVERSE = {};
+  for (const [ch, code] of Object.entries(MORSE_TABLE)) {
+    MORSE_REVERSE[code] = ch;
+  }
+
+  // Smoke tests (console only)
+  console.assert(Object.keys(MORSE_TABLE).length === 36, 'MORSE_TABLE should have 36 entries');
+  console.assert(MORSE_REVERSE['...'] === 'S', 'MORSE_REVERSE["..."] should be S');
+  console.assert(WORDS.every(w => w.length >= 3 && w.length <= 8), 'All words should be 3-8 chars');
+  console.assert(SENTENCES.every(s => /^[A-Z\s]+$/.test(s)), 'All sentences should be uppercase letters + spaces');
+
+  render();
+}
+
+document.addEventListener('DOMContentLoaded', init);
+</script>
+</body>
+</html>
